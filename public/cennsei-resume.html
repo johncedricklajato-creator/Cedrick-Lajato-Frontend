@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>John Cedrick A. Lajato — Resume</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #fff;
+      color: #1a1a1a;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* ── Print button (hidden in print) ── */
+    .print-bar {
+      background: #0f1115;
+      color: #fff;
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .print-bar span { font-size: 0.85rem; opacity: 0.7; }
+    .print-btn {
+      background: #22c55e;
+      color: #001a0a;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: #16a34a; }
+    @media print { .print-bar { display: none; } }
+
+    /* ── Page layout ── */
+    .page {
+      max-width: 780px;
+      margin: 32px auto;
+      padding: 40px 48px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+    }
+    @media print {
+      .page {
+        max-width: 100%;
+        margin: 0;
+        padding: 28px 36px;
+        border: none;
+        border-radius: 0;
+      }
+    }
+
+    /* ── Header ── */
+    .resume-header {
+      border-bottom: 2px solid #22c55e;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .resume-name {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #0f1115;
+    }
+    .resume-contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 24px;
+      margin-top: 6px;
+      color: #555;
+      font-size: 0.8rem;
+    }
+    .resume-contact span::before {
+      content: "• ";
+      color: #22c55e;
+      font-weight: 700;
+    }
+
+    /* ── Sections ── */
+    .section { margin-bottom: 22px; }
+    .section-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #22c55e;
+      border-bottom: 1px solid #e5e5e5;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+
+    /* ── Objectives ── */
+    .objectives ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .objectives li {
+      padding-left: 14px;
+      position: relative;
+      color: #444;
+    }
+    .objectives li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: #22c55e;
+      font-size: 0.7rem;
+      top: 2px;
+    }
+
+    /* ── Education ── */
+    .edu-block { display: flex; flex-direction: column; gap: 8px; }
+    .edu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .edu-name { font-weight: 700; color: #0f1115; }
+    .edu-degree { color: #555; font-size: 0.8rem; }
+    .edu-status {
+      white-space: nowrap;
+      font-size: 0.78rem;
+      color: #888;
+      flex-shrink: 0;
+    }
+
+    /* ── Skills ── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 32px;
+    }
+    .skill-group-title {
+      font-weight: 700;
+      color: #0f1115;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+    }
+    .skill-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .skill-list li {
+      padding-left: 14px;
+      position: relative;
+      color: #444;
+    }
+    .skill-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: #22c55e;
+      font-size: 0.68rem;
+      top: 2px;
+    }
+
+    /* ── References ── */
+    .ref-block { color: #444; }
+    .ref-name { font-weight: 700; color: #0f1115; }
+
+    /* ── Footer cert line ── */
+    .cert-line {
+      margin-top: 28px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e5e5;
+      font-size: 0.75rem;
+      color: #888;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+    }
+    .sig-line {
+      border-top: 1px solid #555;
+      padding-top: 4px;
+      min-width: 200px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Print bar -->
+  <div class="print-bar">
+    <span>John Cedrick A. Lajato — Resume</span>
+    <button class="print-btn" onclick="window.print()">⬇ Save as PDF</button>
+  </div>
+
+  <!-- Resume page -->
+  <div class="page">
+
+    <!-- Header -->
+    <header class="resume-header">
+      <div class="resume-name">John Cedrick A. Lajato</div>
+      <div class="resume-contact">
+        <span>240 Road 6 Brgy 194 Pildera II, NAIA, Pasay City</span>
+        <span>0956-374-0813</span>
+        <span>cedricklajato04@gmail.com</span>
+      </div>
+    </header>
+
+    <!-- Objectives -->
+    <section class="section objectives">
+      <div class="section-title">Objectives</div>
+      <ul>
+        <li>To obtain an opportunity where I can use my computer knowledge and technical skills while continuing to learn and improve in a professional environment.</li>
+        <li>To apply my computer knowledge, including basic programming, software use, and technical skills, while gaining experience and contributing to the success of the organization.</li>
+      </ul>
+    </section>
+
+    <!-- Education -->
+    <section class="section">
+      <div class="section-title">Educational Background</div>
+      <div class="edu-block">
+        <div class="edu-item">
+          <div>
+            <div class="edu-name">Arellano University Jose Abad Santos</div>
+            <div class="edu-degree">Bachelor of Science in Computer Science (BSCS)</div>
+          </div>
+          <div class="edu-status">3rd Year — Present</div>
+        </div>
+        <div class="edu-item">
+          <div>
+            <div class="edu-name">Baclaran National High School</div>
+            <div class="edu-degree">Secondary Education</div>
+          </div>
+          <div class="edu-status">Graduated</div>
+        </div>
+        <div class="edu-item">
+          <div>
+            <div class="edu-name">Rivera Village Elementary School</div>
+            <div class="edu-degree">Elementary Education</div>
+          </div>
+          <div class="edu-status">Graduated</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section class="section">
+      <div class="section-title">Skills</div>
+      <div class="skills-grid">
+        <div>
+          <div class="skill-group-title">Technical Skills</div>
+          <ul class="skill-list">
+            <li>Web Development (HTML, CSS, Flutter, Dart)</li>
+            <li>Programming Languages (Java, C++, C#, Python)</li>
+            <li>Database Entry (MySQL, Laragon, Supabase)</li>
+            <li>Microsoft 365 (MS Access, Word, Excel, PowerPoint)</li>
+          </ul>
+        </div>
+        <div>
+          <div class="skill-group-title">Soft Skills</div>
+          <ul class="skill-list">
+            <li>Collaboration and Teamwork</li>
+            <li>Adaptability</li>
+            <li>Debugging</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Character Reference -->
+    <section class="section">
+      <div class="section-title">Character Reference</div>
+      <div class="ref-block">
+        <div class="ref-name">Rodel Lajato</div>
+        <div>Senior Quality Analyst</div>
+        <div>09958843429</div>
+      </div>
+    </section>
+
+    <!-- Certification -->
+    <div class="cert-line">
+      <p>I hereby certify that the above information is true and correct to the best of my knowledge.</p>
+      <div class="sig-line">
+        John Cedrick A. Lajato<br>Applicant
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { journeyMilestones } from "../../../shared/constants/portfolio";
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -99,6 +99,20 @@ function YearLabel({
   );
 }
 
+function useIsMobile(breakpoint = 680) {
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" && window.innerWidth <= breakpoint
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${breakpoint}px)`);
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", handler);
+    setIsMobile(mq.matches);
+    return () => mq.removeEventListener("change", handler);
+  }, [breakpoint]);
+  return isMobile;
+}
+
 function MilestoneCard({
   item,
   index,
@@ -111,79 +125,114 @@ function MilestoneCard({
   fraction: number;
 }) {
   const isLeft = item.side === "left";
+  const isMobile = useIsMobile();
 
   return (
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "1fr 56px 1fr",
-        alignItems: "center",
+        gridTemplateColumns: isMobile ? "32px 1fr" : "1fr 56px 1fr",
+        alignItems: isMobile ? "start" : "center",
         gap: 0,
       }}
     >
-      {/* Left slot */}
-      <div style={{ paddingRight: 20, textAlign: "right" }}>
-        {isLeft ? (
-          <motion.div
-            style={glassCard}
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-            whileHover={{ borderColor: "rgba(34,197,94,0.4)", boxShadow: "0 8px 24px -8px rgba(34,197,94,0.2)" }}
-          >
-            <CardContent item={item} isLeft spineProgress={spineProgress} fraction={fraction} />
-          </motion.div>
-        ) : (
-          <YearLabel year={item.year} spineProgress={spineProgress} fraction={fraction} />
-        )}
-      </div>
+      {/* Left slot — on mobile: just the node column */}
+      {isMobile ? (
+        /* Mobile: node on left, card on right */
+        <>
+          <div style={{ display: "flex", justifyContent: "center", paddingTop: 4 }}>
+            <motion.div
+              initial={{ scale: 0 }}
+              whileInView={{ scale: 1 }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: 0.5, delay: index * 0.05 + 0.15, type: "spring", stiffness: 200, damping: 16 }}
+              style={{
+                width: 32, height: 32, borderRadius: "999px",
+                border: "2px solid #22c55e", background: "#0f1115",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                animation: "pulse-node 2.5s cubic-bezier(0.455,0.03,0.515,0.955) infinite",
+                zIndex: 2, flexShrink: 0,
+              }}
+            >
+              <span className="material-symbols-outlined" style={{ color: "#22c55e", fontSize: 14 }}>
+                {item.icon}
+              </span>
+            </motion.div>
+          </div>
+          <div style={{ paddingLeft: 14, textAlign: "left" }}>
+            <YearLabel year={item.year} spineProgress={spineProgress} fraction={fraction} />
+            <motion.div
+              style={{ ...glassCard, marginTop: 8 }}
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <CardContent item={item} isLeft={false} spineProgress={spineProgress} fraction={fraction} />
+            </motion.div>
+          </div>
+        </>
+      ) : (
+        /* Desktop: alternating left/right layout */
+        <>
+          {/* Left slot */}
+          <div style={{ paddingRight: 20, textAlign: "right" }}>
+            {isLeft ? (
+              <motion.div
+                style={glassCard}
+                initial={{ opacity: 0, x: -40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.6, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={{ borderColor: "rgba(34,197,94,0.4)", boxShadow: "0 8px 24px -8px rgba(34,197,94,0.2)" }}
+              >
+                <CardContent item={item} isLeft spineProgress={spineProgress} fraction={fraction} />
+              </motion.div>
+            ) : (
+              <YearLabel year={item.year} spineProgress={spineProgress} fraction={fraction} />
+            )}
+          </div>
 
-      {/* Node */}
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
-        <motion.div
-          initial={{ scale: 0 }}
-          whileInView={{ scale: 1 }}
-          viewport={{ once: true, amount: 0.5 }}
-          transition={{ duration: 0.5, delay: index * 0.05 + 0.15, type: "spring", stiffness: 200, damping: 16 }}
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: "999px",
-            border: "2px solid #22c55e",
-            background: "#0f1115",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            boxShadow: "0 0 0 0 rgba(34,197,94,0.4)",
-            animation: "pulse-node 2.5s cubic-bezier(0.455,0.03,0.515,0.955) infinite",
-            zIndex: 2,
-            flexShrink: 0,
-          }}
-        >
-          <span className="material-symbols-outlined" style={{ color: "#22c55e", fontSize: 16 }}>
-            {item.icon}
-          </span>
-        </motion.div>
-      </div>
+          {/* Node */}
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
+            <motion.div
+              initial={{ scale: 0 }}
+              whileInView={{ scale: 1 }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: 0.5, delay: index * 0.05 + 0.15, type: "spring", stiffness: 200, damping: 16 }}
+              style={{
+                width: 40, height: 40, borderRadius: "999px",
+                border: "2px solid #22c55e", background: "#0f1115",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                animation: "pulse-node 2.5s cubic-bezier(0.455,0.03,0.515,0.955) infinite",
+                zIndex: 2, flexShrink: 0,
+              }}
+            >
+              <span className="material-symbols-outlined" style={{ color: "#22c55e", fontSize: 16 }}>
+                {item.icon}
+              </span>
+            </motion.div>
+          </div>
 
-      {/* Right slot */}
-      <div style={{ paddingLeft: 20, textAlign: "left" }}>
-        {!isLeft ? (
-          <motion.div
-            style={glassCard}
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-            whileHover={{ borderColor: "rgba(34,197,94,0.4)", boxShadow: "0 8px 24px -8px rgba(34,197,94,0.2)" }}
-          >
-            <CardContent item={item} isLeft={false} spineProgress={spineProgress} fraction={fraction} />
-          </motion.div>
-        ) : (
-          <YearLabel year={item.year} spineProgress={spineProgress} fraction={fraction} />
-        )}
-      </div>
+          {/* Right slot */}
+          <div style={{ paddingLeft: 20, textAlign: "left" }}>
+            {!isLeft ? (
+              <motion.div
+                style={glassCard}
+                initial={{ opacity: 0, x: 40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.6, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={{ borderColor: "rgba(34,197,94,0.4)", boxShadow: "0 8px 24px -8px rgba(34,197,94,0.2)" }}
+              >
+                <CardContent item={item} isLeft={false} spineProgress={spineProgress} fraction={fraction} />
+              </motion.div>
+            ) : (
+              <YearLabel year={item.year} spineProgress={spineProgress} fraction={fraction} />
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -330,6 +379,7 @@ function CardContent({
 
 export function JourneyPage() {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
 
   const { scrollYProgress } = useScroll({
     target: wrapRef,
@@ -402,17 +452,17 @@ export function JourneyPage() {
           ref={wrapRef}
           style={{ position: "relative", display: "flex", flexDirection: "column", gap: 20 }}
         >
-          {/* Spine — bounded strictly to this flex container */}
+          {/* Spine — moves to left rail on mobile */}
           <div
             aria-hidden="true"
             style={{
               position: "absolute",
-              left: "50%",
+              left: isMobile ? "15px" : "50%",
               top: 0,
               bottom: 0,
               width: 2,
               background: "rgba(255,255,255,0.06)",
-              transform: "translateX(-50%)",
+              transform: isMobile ? "none" : "translateX(-50%)",
               borderRadius: 999,
               overflow: "hidden",
               pointerEvents: "none",

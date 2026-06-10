@@ -168,6 +168,7 @@ interface CardProps {
   anyHovered: boolean;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
+  onTouchTap: () => void;
 }
 
 function ProjectCard({
@@ -179,16 +180,19 @@ function ProjectCard({
   anyHovered,
   onMouseEnter,
   onMouseLeave,
+  onTouchTap,
 }: CardProps) {
   return (
     <motion.article
       className={`pgrid-card pgrid-card--motion${isHovered ? " pgrid-card--hovered" : ""}${anyHovered && !isHovered ? " pgrid-card--dimmed" : ""}`}
       tabIndex={0}
       aria-label={project.title}
+      aria-expanded={isHovered}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onFocus={onMouseEnter}
       onBlur={onMouseLeave}
+      onClick={onTouchTap}
       variants={cardVariants}
       animate={isHovered ? "expanded" : "collapsed"}
       initial="collapsed"
@@ -217,43 +221,41 @@ function ProjectCard({
       {/* Dark gradient overlay */}
       <div className="pgrid-gradient" aria-hidden="true" />
 
-      {/* ── Collapsed: title + short desc ── */}
-      <motion.div
-        className="pgrid-default"
-        aria-hidden={isHovered}
-        variants={defaultContentVariants}
-        animate={isHovered ? "hidden" : "visible"}
-        initial="visible"
-        style={{ pointerEvents: isHovered ? "none" : "auto" }}
-      >
-        <span className="pgrid-num">0{index + 1}</span>
-        <h3 className="pgrid-card-title">{project.title}</h3>
-        {/* Tech pill row */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
-          {project.stack.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                padding: "3px 9px",
-                borderRadius: 6,
-                background: "rgba(255,255,255,0.08)",
-                border: `1px solid ${theme.accent}33`,
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                color: theme.accent,
-              }}
-            >
-              <BrandIcon name={tag} size={11} color={theme.accent} />
-              {tag}
-            </span>
-          ))}
+      {/* ── Collapsed: title + short desc — hidden when expanded ── */}
+      {!isHovered && (
+        <div className="pgrid-default" aria-hidden={false}>
+          <span className="pgrid-num">0{index + 1}</span>
+          <h3 className="pgrid-card-title">{project.title}</h3>
+          {/* Tech pill row */}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+            {project.stack.slice(0, 3).map((tag) => (
+              <span
+                key={tag}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  padding: "3px 9px",
+                  borderRadius: 6,
+                  background: "rgba(255,255,255,0.08)",
+                  border: `1px solid ${theme.accent}33`,
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  color: theme.accent,
+                }}
+              >
+                <BrandIcon name={tag} size={11} color={theme.accent} />
+                {tag}
+              </span>
+            ))}
+          </div>
+          <p style={{ marginTop: 12, fontSize: "0.72rem", color: "var(--primary)", opacity: 0.7, fontWeight: 600 }}>
+            Tap to view details
+          </p>
         </div>
-      </motion.div>
+      )}
 
-      {/* ── Expanded: full project info, shown on hover ── */}
+      {/* ── Expanded: full project info, shown on hover/tap ── */}
       <AnimatePresence>
         {isHovered && (
           <motion.div
@@ -314,6 +316,17 @@ function ProjectCard({
 export function ProjectsPage() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
+  // Detect touch device
+  const isTouchDevice = () =>
+    typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
+
+  const handleCardInteract = (index: number) => {
+    if (isTouchDevice()) {
+      // Tap to toggle on mobile
+      setHoveredIndex((prev) => (prev === index ? null : index));
+    }
+  };
+
   return (
     <div className="page-shell">
 
@@ -350,8 +363,9 @@ export function ProjectsPage() {
                   index={i}
                   isHovered={hoveredIndex === i}
                   anyHovered={hoveredIndex !== null}
-                  onMouseEnter={() => setHoveredIndex(i)}
-                  onMouseLeave={() => setHoveredIndex(null)}
+                  onMouseEnter={() => !isTouchDevice() && setHoveredIndex(i)}
+                  onMouseLeave={() => !isTouchDevice() && setHoveredIndex(null)}
+                  onTouchTap={() => handleCardInteract(i)}
                 />
               </FadeUp>
             ))}

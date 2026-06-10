@@ -1,6 +1,21 @@
 import type { CSSProperties, ReactNode } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+// ── Mobile breakpoint hook ──────────────────────────────────────────────────
+function useIsMobile(breakpoint = 680) {
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" && window.innerWidth <= breakpoint
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${breakpoint}px)`);
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", handler);
+    setIsMobile(mq.matches);
+    return () => mq.removeEventListener("change", handler);
+  }, [breakpoint]);
+  return isMobile;
+}
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -246,6 +261,7 @@ function SkillCarousel({ items }: { items: typeof languages }) {
 
 export function ExpertisePage() {
   const roadmapRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile(680);
 
   const { scrollYProgress } = useScroll({
     target: roadmapRef,
@@ -457,9 +473,12 @@ export function ExpertisePage() {
             <div
               aria-hidden="true"
               style={{
-                position: "absolute", left: "50%", top: 0, bottom: 0,
+                position: "absolute",
+                left: isMobile ? "15px" : "50%",
+                top: 0, bottom: 0,
                 width: 2, background: "rgba(255,255,255,0.06)",
-                transform: "translateX(-50%)", borderRadius: 999, overflow: "hidden",
+                transform: isMobile ? "none" : "translateX(-50%)",
+                borderRadius: 999, overflow: "hidden",
                 pointerEvents: "none",
               }}
             >
@@ -484,79 +503,104 @@ export function ExpertisePage() {
                   transition={{ duration: 0.55, delay: i * 0.08 }}
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "1fr 48px 1fr",
-                    alignItems: "center",
+                    gridTemplateColumns: isMobile ? "32px 1fr" : "1fr 48px 1fr",
+                    alignItems: isMobile ? "start" : "center",
                     gap: 0,
                   }}
                 >
-                  {/* Left slot */}
-                  <div style={{ paddingRight: 20, textAlign: "right" }}>
-                    {isLeft ? (
-                      <div>
+                  {isMobile ? (
+                    /* Mobile: node on left, content on right */
+                    <>
+                      <div style={{ display: "flex", justifyContent: "center", paddingTop: 4 }}>
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          whileInView={{ scale: 1 }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.4, delay: i * 0.08 + 0.1, type: "spring", stiffness: 200, damping: 16 }}
+                          style={{
+                            width: 28, height: 28, borderRadius: "50%",
+                            background: "#111317",
+                            border: `2px solid ${item.active ? "#22c55e" : "rgba(255,255,255,0.15)"}`,
+                            display: "flex", alignItems: "center", justifyContent: "center",
+                            boxShadow: item.active ? "0 0 14px rgba(34,197,94,0.35)" : "none",
+                            flexShrink: 0,
+                          }}
+                        >
+                          <span style={{ width: 7, height: 7, borderRadius: "50%", background: item.active ? "#22c55e" : "rgba(255,255,255,0.2)" }} />
+                        </motion.div>
+                      </div>
+                      <div style={{ paddingLeft: 14 }}>
+                        <span style={{
+                          display: "inline-block", padding: "3px 10px", borderRadius: 6,
+                          background: item.active ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.06)",
+                          color: item.active ? "#22c55e" : "#94a3b8",
+                          fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" as const,
+                          marginBottom: 8,
+                        }}>{item.badge}</span>
                         <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#f8fafc", margin: "0 0 6px" }}>{item.title}</h3>
                         <p style={{ fontSize: "0.8rem", color: "#94a3b8", margin: 0, lineHeight: 1.55 }}>{item.desc}</p>
                       </div>
-                    ) : (
-                      <span style={{
-                        display: "inline-block",
-                        padding: "3px 10px",
-                        borderRadius: 6,
-                        background: item.active ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.06)",
-                        color: item.active ? "#22c55e" : "#94a3b8",
-                        fontSize: 11, fontWeight: 700,
-                        letterSpacing: "0.08em", textTransform: "uppercase",
-                        animation: item.active ? "pulse-dot 2s ease-in-out infinite" : "none",
-                      }}>
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Node */}
-                  <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      whileInView={{ scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.4, delay: i * 0.08 + 0.1, type: "spring", stiffness: 200, damping: 16 }}
-                      style={{
-                        width: 36, height: 36, borderRadius: "50%",
-                        background: "#111317",
-                        border: `2px solid ${item.active ? "#22c55e" : "rgba(255,255,255,0.15)"}`,
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        boxShadow: item.active ? "0 0 14px rgba(34,197,94,0.35)" : "none",
-                        animation: item.active ? "pulse-node 2.5s cubic-bezier(0.455,0.03,0.515,0.955) infinite" : "none",
-                        zIndex: 2, flexShrink: 0,
-                      }}
-                    >
-                      <span style={{
-                        width: 8, height: 8, borderRadius: "50%",
-                        background: item.active ? "#22c55e" : "rgba(255,255,255,0.2)",
-                      }} />
-                    </motion.div>
-                  </div>
-
-                  {/* Right slot */}
-                  <div style={{ paddingLeft: 20, textAlign: "left" }}>
-                    {!isLeft ? (
-                      <div>
-                        <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#f8fafc", margin: "0 0 6px" }}>{item.title}</h3>
-                        <p style={{ fontSize: "0.8rem", color: "#94a3b8", margin: 0, lineHeight: 1.55 }}>{item.desc}</p>
+                    </>
+                  ) : (
+                    /* Desktop: alternating left/right */
+                    <>
+                      {/* Left slot */}
+                      <div style={{ paddingRight: 20, textAlign: "right" }}>
+                        {isLeft ? (
+                          <div>
+                            <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#f8fafc", margin: "0 0 6px" }}>{item.title}</h3>
+                            <p style={{ fontSize: "0.8rem", color: "#94a3b8", margin: 0, lineHeight: 1.55 }}>{item.desc}</p>
+                          </div>
+                        ) : (
+                          <span style={{
+                            display: "inline-block", padding: "3px 10px", borderRadius: 6,
+                            background: item.active ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.06)",
+                            color: item.active ? "#22c55e" : "#94a3b8",
+                            fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" as const,
+                            animation: item.active ? "pulse-dot 2s ease-in-out infinite" : "none",
+                          }}>{item.badge}</span>
+                        )}
                       </div>
-                    ) : (
-                      <span style={{
-                        display: "inline-block",
-                        padding: "3px 10px",
-                        borderRadius: 6,
-                        background: item.active ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.06)",
-                        color: item.active ? "#22c55e" : "#94a3b8",
-                        fontSize: 11, fontWeight: 700,
-                        letterSpacing: "0.08em", textTransform: "uppercase",
-                      }}>
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
+
+                      {/* Node */}
+                      <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          whileInView={{ scale: 1 }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.4, delay: i * 0.08 + 0.1, type: "spring", stiffness: 200, damping: 16 }}
+                          style={{
+                            width: 36, height: 36, borderRadius: "50%",
+                            background: "#111317",
+                            border: `2px solid ${item.active ? "#22c55e" : "rgba(255,255,255,0.15)"}`,
+                            display: "flex", alignItems: "center", justifyContent: "center",
+                            boxShadow: item.active ? "0 0 14px rgba(34,197,94,0.35)" : "none",
+                            animation: item.active ? "pulse-node 2.5s cubic-bezier(0.455,0.03,0.515,0.955) infinite" : "none",
+                            zIndex: 2, flexShrink: 0,
+                          }}
+                        >
+                          <span style={{ width: 8, height: 8, borderRadius: "50%", background: item.active ? "#22c55e" : "rgba(255,255,255,0.2)" }} />
+                        </motion.div>
+                      </div>
+
+                      {/* Right slot */}
+                      <div style={{ paddingLeft: 20, textAlign: "left" }}>
+                        {!isLeft ? (
+                          <div>
+                            <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#f8fafc", margin: "0 0 6px" }}>{item.title}</h3>
+                            <p style={{ fontSize: "0.8rem", color: "#94a3b8", margin: 0, lineHeight: 1.55 }}>{item.desc}</p>
+                          </div>
+                        ) : (
+                          <span style={{
+                            display: "inline-block", padding: "3px 10px", borderRadius: 6,
+                            background: item.active ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.06)",
+                            color: item.active ? "#22c55e" : "#94a3b8",
+                            fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" as const,
+                          }}>{item.badge}</span>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </motion.div>
               );
             })}

@@ -71,6 +71,13 @@ export function Navbar({ activePage }: { activePage: PageKey }) {
         </button>
       </nav>
 
+      {/* Overlay — dims the page behind the mobile drawer */}
+      <div
+        className={`mobile-menu-overlay${menuOpen ? " open" : ""}`}
+        aria-hidden="true"
+        onClick={() => setMenuOpen(false)}
+      />
+
       {/* Mobile drawer */}
       <div
         id="mobile-menu"
